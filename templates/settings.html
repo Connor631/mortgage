@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+  <div class="col-md-6">
+    <h4 class="mb-3">调度配置（cron 表达式）</h4>
+    <p class="text-muted">
+      实际定时执行由操作系统的 cron/任务计划程序负责。这里可以记录推荐使用的 cron 表达式，方便统一管理。
+    </p>
+    <form method="post">
+      <div class="mb-3">
+        <label class="form-label">cron 表达式</label>
+        <input type="text" class="form-control" name="cron_expr" value="{{ cron_expr }}">
+        <div class="form-text">
+          示例：<code>0 8 1 * *</code> 表示每月 1 日早上 8 点执行
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">保存</button>
+    </form>
+
+    <hr class="my-4">
+    <h5>如何使用 cron/计划任务</h5>
+    <p class="text-muted">
+      Linux 示例：在 crontab 中添加（每天 16:00 左右执行一次）：<br>
+      <code>0 16 * * * /path/to/python -m app.scheduler</code>
+    </p>
+  </div>
+</div>
+{% endblock %}
+

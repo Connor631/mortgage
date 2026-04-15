@@ -1,0 +1,37 @@
+/* 兜底样式：当外部 Bootstrap 加载失败/很慢时，页面仍可用且不“堆砌” */
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, "Noto Sans", "Liberation Sans", sans-serif;
+}
+
+form button,
+form .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.5rem;
+}
+
+/* 防止按钮/输入在窄屏下挤成一团 */
+.w-100 {
+  width: 100%;
+}
+
+/* 表格在无 Bootstrap 时保持可读 */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  border: 1px solid #e5e7eb;
+  padding: 0.35rem 0.5rem;
+  vertical-align: middle;
+}
+thead th {
+  background: #f8fafc;
+  font-weight: 600;
+}
