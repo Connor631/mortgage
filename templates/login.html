@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <h4 class="mb-3">登录</h4>
+
+    <form method="post">
+      <div class="mb-3">
+        <label class="form-label">用户名</label>
+        <input class="form-control" name="username" autocomplete="username" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">密码</label>
+        <input class="form-control" name="password" type="password" autocomplete="current-password" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100">登录</button>
+
+      <div class="form-text mt-2">
+        仅用于小规模内部使用。登录后可进行订阅写入与调度配置变更。
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

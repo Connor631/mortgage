@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <title>按揭贷款计算与订阅</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://cdn.bootcdn.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+      <div class="container">
+        <a class="navbar-brand" href="{{ url_for('main.index') }}">按揭计算器</a>
+        <div class="navbar-nav">
+          <a class="nav-link" href="{{ url_for('main.index') }}">计算</a>
+          <a class="nav-link" href="{{ url_for('main.settings') }}">调度配置</a>
+          {% if session.get('auth_username') %}
+            <a class="nav-link" href="{{ url_for('main.logout') }}">退出登录</a>
+          {% else %}
+            <a class="nav-link" href="{{ url_for('main.login') }}">登录</a>
+          {% endif %}
+        </div>
+      </div>
+    </nav>
+
+    <div class="container mb-4">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </div>
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
+

@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+  <div class="col-md-5">
+    <h4 class="mb-3">贷款参数</h4>
+    <form method="post">
+      <div class="mb-3">
+        <label class="form-label">贷款类型</label>
+        <select class="form-select" name="loan_type" id="loan_type">
+          <option value="commercial" {% if form_data.get('loan_type', 'commercial') == 'commercial' %}selected{% endif %}>纯商业贷款</option>
+          <option value="fund" {% if form_data.get('loan_type') == 'fund' %}selected{% endif %}>纯公积金贷款</option>
+          <option value="combined" {% if form_data.get('loan_type') == 'combined' %}selected{% endif %}>组合贷款</option>
+        </select>
+      </div>
+
+      <div id="commercial_section" class="border rounded p-2 mb-2">
+        <h6>商业贷款部分</h6>
+        <div class="mb-2">
+          <label class="form-label">商业贷款本金（元）</label>
+          <input type="number" class="form-control" name="commercial_principal" step="0.01" value="{{ form_data.get('commercial_principal', '') }}">
+        </div>
+        <div class="mb-2">
+          <label class="form-label">商业贷款年利率（%）</label>
+          <input type="number" class="form-control" name="commercial_annual_rate" step="0.0001" value="{{ form_data.get('commercial_annual_rate', '') }}">
+        </div>
+        <div class="mb-2">
+          <label class="form-label">商业贷款年限（年）</label>
+          <input type="number" class="form-control" name="commercial_years" value="{{ form_data.get('commercial_years', '') }}">
+        </div>
+      </div>
+
+      <div id="fund_section" class="border rounded p-2 mb-2">
+        <h6>公积金贷款部分</h6>
+        <div class="mb-2">
+          <label class="form-label">公积金贷款本金（元）</label>
+          <input type="number" class="form-control" name="fund_principal" step="0.01" value="{{ form_data.get('fund_principal', '') }}">
+        </div>
+        <div class="mb-2">
+          <label class="form-label">公积金贷款年利率（%）</label>
+          <input type="number" class="form-control" name="fund_annual_rate" step="0.0001" value="{{ form_data.get('fund_annual_rate', '') }}">
+        </div>
+        <div class="mb-2">
+          <label class="form-label">公积金贷款年限（年）</label>
+          <input type="number" class="form-control" name="fund_years" value="{{ form_data.get('fund_years', '') }}">
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">还款方式</label>
+        <select class="form-select" name="repayment_type">
+          <option value="equal_payment" {% if form_data.get('repayment_type', 'equal_payment') == 'equal_payment' %}selected{% endif %}>等额本息</option>
+          <option value="equal_principal" {% if form_data.get('repayment_type') == 'equal_principal' %}selected{% endif %}>等额本金</option>
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">贷款放款日期</label>
+        <input type="date" class="form-control" name="start_date" value="{{ form_data.get('start_date', '') }}" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">每月还款日（1-28，简化处理）</label>
+        <input type="number" class="form-control" name="monthly_due_day" min="1" max="28" value="{{ form_data.get('monthly_due_day', '1') }}">
+      </div>
+
+      <div class="mb-3 border rounded p-2">
+        <h6>提前还款设置（可选）</h6>
+        <div class="mb-2">
+          <label class="form-label">提前还款日期</label>
+          <input type="date" class="form-control" name="prepay_date" value="{{ form_data.get('prepay_date', '') }}">
+        </div>
+        <div class="mb-2">
+          <label class="form-label">公积金提前还款金额（元）</label>
+          <input type="number" step="0.01" class="form-control" name="prepay_amount_fund" value="{{ form_data.get('prepay_amount_fund', '') }}">
+        </div>
+        <div class="mb-2">
+          <label class="form-label">商业提前还款金额（元）</label>
+          <input type="number" step="0.01" class="form-control" name="prepay_amount_commercial" value="{{ form_data.get('prepay_amount_commercial', '') }}">
+        </div>
+        <div class="mb-2">
+          <label class="form-label">处理方式</label>
+          <select class="form-select" name="prepay_type" id="prepay_type">
+            <option value="reduce_payment" {% if form_data.get('prepay_type', 'reduce_payment') == 'reduce_payment' %}selected{% endif %}>期限不变，减少月供</option>
+            <option value="reduce_term" {% if form_data.get('prepay_type') == 'reduce_term' %}selected{% endif %}>缩短期限</option>
+          </select>
+        </div>
+        <div class="mb-2" id="prepay_new_years_group">
+          <label class="form-label">缩短后的年限（年）</label>
+          <input type="number" class="form-control" name="prepay_new_years" value="{{ form_data.get('prepay_new_years', '') }}">
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">订阅邮箱（可选）</label>
+        <input type="email" class="form-control" name="user_email" value="{{ form_data.get('user_email', '') }}">
+        <div class="form-text">
+          点击下方“确认订阅”按钮后，会将订阅信息写入数据库，并在每月固定日期发送提醒邮件。
+        </div>
+      </div>
+      <input type="hidden" name="subscribe" id="subscribe_flag" value="">
+      <input type="hidden" name="subscription_confirm_code" id="subscription_confirm_code" value="">
+
+      <button type="submit" class="btn btn-primary w-100 mb-2">仅计算还款计划</button>
+      <button type="button" class="btn btn-outline-primary w-100 mb-2" onclick="confirmSubscribeAndSubmit()">
+        计算并确认订阅每月还款提醒
+      </button>
+      <button type="button" class="btn btn-outline-secondary w-100" onclick="window.location='{{ url_for('main.index') }}'">清空</button>
+    </form>
+  </div>
+
+  <div class="col-md-7">
+    {% if result %}
+      <h4 class="mb-3">汇总信息</h4>
+      <p>总利息：{{ result.summary.total_interest }} 元</p>
+      <p>总还款：{{ result.summary.total_payment }} 元</p>
+
+      {% if year_stats %}
+        <h5 class="mt-3">当年统计</h5>
+        <p>当年已还：{{ year_stats.year_paid_amount }} 元</p>
+        <p>当年待还：{{ year_stats.year_remaining_amount }} 元</p>
+      {% endif %}
+
+      <h4 class="mt-4 mb-2">还款计划明细</h4>
+      <div class="table-responsive" style="max-height: 480px; overflow-y: auto;">
+        <table class="table table-sm table-bordered align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>期数</th>
+              <th>应还日期</th>
+              <th>公积金本金</th>
+              <th>公积金利息</th>
+              <th>商业本金</th>
+              <th>商业利息</th>
+              <th>合计</th>
+              <th>公积金剩余</th>
+              <th>商业剩余</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in result.schedule %}
+              <tr>
+                <td>{{ row.period_index }}</td>
+                <td>{{ row.due_date }}</td>
+                <td>{{ row.fund_principal_part }}</td>
+                <td>{{ row.fund_interest_part }}</td>
+                <td>{{ row.commercial_principal_part }}</td>
+                <td>{{ row.commercial_interest_part }}</td>
+                <td>{{ row.total_payment }}</td>
+                <td>{{ row.remaining_fund_principal }}</td>
+                <td>{{ row.remaining_commercial_principal }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    {% else %}
+      <p class="text-muted">请先在左侧输入贷款参数并提交，系统会生成详细还款计划。</p>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  function updateSections() {
+    const type = document.getElementById('loan_type').value;
+    document.getElementById('commercial_section').style.display =
+      (type === 'commercial' || type === 'combined') ? 'block' : 'none';
+    document.getElementById('fund_section').style.display =
+      (type === 'fund' || type === 'combined') ? 'block' : 'none';
+  }
+
+  document.getElementById('loan_type').addEventListener('change', updateSections);
+  updateSections();
+
+  function updatePrepayNewYears() {
+    const type = document.getElementById('prepay_type').value;
+    const group = document.getElementById('prepay_new_years_group');
+    group.style.display = type === 'reduce_term' ? 'block' : 'none';
+  }
+
+  document.getElementById('prepay_type').addEventListener('change', updatePrepayNewYears);
+  updatePrepayNewYears();
+
+  function confirmSubscribeAndSubmit() {
+    const emailInput = document.querySelector('input[name="user_email"]');
+    if (!emailInput.value) {
+      alert('请先填写订阅邮箱。');
+      return;
+    }
+    const ok = confirm('确认订阅每月还款提醒邮件？确认后，订阅信息将写入数据库。');
+    if (!ok) {
+      return;
+    }
+
+    const code = prompt('请输入订阅确认码以继续（用于后端校验）。');
+    if (!code) {
+      alert('未输入确认码，已取消订阅。');
+      return;
+    }
+    document.getElementById('subscription_confirm_code').value = code;
+
+    document.getElementById('subscribe_flag').value = 'on';
+    emailInput.form.submit();
+  }
+</script>
+{% endblock %}
+
